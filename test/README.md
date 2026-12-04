@@ -1,47 +1,8 @@
-# Sample testbench for a Tiny Tapeout project
+# Tests
 
-This is a sample testbench for a Tiny Tapeout project. It uses [cocotb](https://docs.cocotb.org/en/stable/) to drive the DUT and check the outputs.
-See below to get started or for more information, check the [website](https://tinytapeout.com/hdl/testing/).
+`make -B` (cocotb + iverilog) runs `test.py`:
 
-## Setting up
+- directed tests with hand-computed expectations: reset, a 4-bit full-duplex SPI mode 0 transfer (MOSI / MISO / SCK timing, several data values), `SET_PIN` modes, `WAIT` stalls, `JMP` and counted `JMP x--` loops, `DELAY` timing, `PULL` / `INV`, re-programming;
+- a random test: 60 random programs (all 64 instructions) with random inputs, mid-run resets and partial re-programming, compared with `model.py` on every clock. In RTL simulation the instruction ring is compared as well.
 
-1. Edit [Makefile](Makefile) and modify `PROJECT_SOURCES` to point to your Verilog files.
-2. Edit [tb.v](tb.v) and replace `tt_um_example` with your module name.
-
-## How to run
-
-To run the RTL simulation:
-
-```sh
-make -B
-```
-
-To run gatelevel simulation, first harden your project and copy `../runs/wokwi/results/final/verilog/gl/{your_module_name}.v` to `gate_level_netlist.v`.
-
-Then run:
-
-```sh
-make -B GATES=yes
-```
-
-If you wish to save the waveform in VCD format instead of FST format, edit tb.v to use `$dumpfile("tb.vcd");` and then run:
-
-```sh
-make -B FST=
-```
-
-This will generate `tb.vcd` instead of `tb.fst`.
-
-## How to view the waveform file
-
-Using GTKWave
-
-```sh
-gtkwave tb.fst tb.gtkw
-```
-
-Using Surfer
-
-```sh
-surfer tb.fst
-```
+`model.py` is a cycle-exact Python model written from `docs/info.md`. All inputs change on the falling clock edge and outputs are read on the falling edge, so the same tests run unchanged on the gate-level netlist (`make -B GATES=yes`, done by the `gds` workflow). The instruction ring has no reset, so `STALLED` (`uo_out[3]`) is unknown until three instructions have been loaded; the tests account for that.
